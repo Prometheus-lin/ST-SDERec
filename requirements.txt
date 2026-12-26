@@ -1,0 +1,13 @@
+torch>=2.1.0
+numpy>=1.24.0
+pyyaml>=6.0
+tqdm>=4.65.0
+scipy>=1.10.0
+
+# Optional: approximate nearest neighbour search for Stage-1 retrieval (Eq. 16).
+# The code falls back to exact MIPS when neither backend is installed.
+# hnswlib>=0.8.0
+# faiss-cpu>=1.7.4
+
+# Optional: pandas is only required by some raw-dataset converters.
+# pandas>=2.0.0

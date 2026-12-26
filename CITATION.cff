@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Drifting with Intent: Generative Interest Trajectories for Multimodal Web Recommendation"
+authors:
+  - family-names: Zhou
+    given-names: Weilin
+  - family-names: Zhang
+    given-names: Hao
+  - family-names: Wu
+    given-names: Guangxin
+year: 2026
+conference:
+  name: "Proceedings of the ACM Web Conference 2026 (WWW '26)"
+  location: "Dubai, United Arab Emirates"
+doi: 10.1145/3774904.3792375
+url: "https://doi.org/10.1145/3774904.3792375"
+license: MIT

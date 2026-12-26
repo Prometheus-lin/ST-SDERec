@@ -1,0 +1,70 @@
+# Default configuration for ST-SDERec.
+# Dataset-specific files in configs/*.yaml override the relevant fields.
+# Hyperparameter search space reported in Section 3.1.4:
+#   learning rate {1e-4, 5e-4, 1e-3}, latent dim d {64, 128, 256}, batch size {1024, 2048, 4096}.
+
+experiment:
+  name: st_sderec
+  seed: 42
+  output_dir: outputs
+  device: auto
+
+data:
+  dataset: kuairec
+  processed_dir: data/processed
+  raw_dir: data/raw
+  max_seq_len: 50
+  # Temporal windows for the three hypergraph granularities (Section 2.2.1)
+  micro_window_min: 15
+  meso_window_hours: 24
+  macro_window_days: 30
+  meso_top_k_items: 10
+  num_meso_clusters: 16
+
+model:
+  embed_dim: 128
+  hidden_dim: 256
+  num_layers: 2
+  dropout: 0.1
+  time_dim: 32
+  # Initial values of the learnable temporal-decay coefficients beta (Eq. 2)
+  beta_micro_init: 0.5
+  beta_meso_init: 0.5
+  beta_macro_init: 0.1
+  meso_temperature: 0.1
+  use_multi_scale: true
+  # SDE time scale in hours: Delta t_min = 1 minute, Delta t_max = 2 hours
+  dt_min_hours: 0.0166666667
+  dt_max_hours: 2.0
+  disc_steps: 4
+  gen_steps: 2
+  train_steps: 4
+  # Base noise scale sigma (initialised to 0.1, Section 3.1.4; optimal in Figure 5)
+  noise_scale: 0.1
+  sigma_learnable: false
+  temperature: 0.2
+  consistency_margin: 0.5
+  lambda_explore: 0.1
+  retrieval:
+    backend: auto
+    top_k_candidates: 1000
+    use_ann: false
+
+loss:
+  use_pcgrad: true
+  use_uncertainty_weighting: true
+  fixed_weight_gen: 1.0
+  fixed_weight_disc: 1.0
+  use_watch_time_head: false
+  watch_time_weight: 0.1
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  epochs: 50
+  batch_size: 1024
+  grad_clip: 1.0
+  eval_every: 1
+  patience: 10
+  num_workers: 0

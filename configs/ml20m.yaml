@@ -1,0 +1,19 @@
+experiment:
+  name: st_sderec_ml20m
+  seed: 42
+  output_dir: outputs
+
+data:
+  dataset: ml20m
+  max_seq_len: 50
+
+model:
+  embed_dim: 128
+  hidden_dim: 256
+  num_layers: 2
+  noise_scale: 0.1
+
+optim:
+  lr: 5.0e-4
+  batch_size: 2048
+  epochs: 50
