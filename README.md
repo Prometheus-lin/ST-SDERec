@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="assets/banner.png" alt="ST-SDERec — Drifting with Intent" width="100%">
+</p>
+
 # ST-SDERec: Drifting with Intent — Generative Interest Trajectories for Multimodal Web Recommendation
 
-[![Paper](https://img.shields.io/badge/Paper-WWW%2726-1f6feb)](https://doi.org/10.1145/3774904.3792375)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.1-ee4c2c)](https://pytorch.org)
+<p align="center">
+  <a href="https://doi.org/10.1145/3774904.3792375"><img src="https://img.shields.io/badge/Paper-WWW%2726-1f6feb" alt="Paper"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
+  <a href="https://pytorch.org"><img src="https://img.shields.io/badge/PyTorch-%E2%89%A52.1-ee4c2c" alt="PyTorch"></a>
+  <img src="https://img.shields.io/badge/Python-%E2%89%A53.9-3776AB" alt="Python">
+  <img src="https://img.shields.io/badge/Datasets-8%20benchmarks-7c5cff" alt="Datasets">
+</p>
 
 Official PyTorch implementation of the paper:
 
@@ -13,36 +21,32 @@ Official PyTorch implementation of the paper:
 
 ST-SDERec (**S**patio-**T**emporal **S**tochastic **D**ifferential **E**quation **Rec**ommender) formalizes user interest as a continuous-time stochastic process governed by an intent-driven drift and an uncertainty-aware diffusion term. It combines a multi-granularity dynamic hypergraph encoder (Micro / Meso / Macro), a spatio-temporal coupled SDE core, and a generative-discriminative co-optimization framework in a single parameter space.
 
-## Overview
+## Architecture
 
-```
-                       Multi-Granularity Dynamic Hypergraph Encoder (Sec. 2.2)
-   user history ──►  Micro (15-min streaming window)  ─┐
-   (items, time,      Meso  (daily latent clusters)    ├─► temporal gating ─► C_u(t), X_u(0)
-    modality)         Macro (categories + social)     ─┘
-                                 │
-                                 ▼
-                       Spatio-Temporal Coupled SDE (Sec. 2.3)
-   dX_u(t) = f_θ(X_u(t), t, C_u(t)) dt + G_θ(X_u(t), t, C_u(t)) dW(t)
-     • Intent-aware drift:  -∇_X U_φ(X, Target(t)) + MLP_inertia(X)   (Eq. 5-6)
-     • Uncertainty diffusion: σ(t) · Diag(Softplus(HGCN_uncert(X, G_t))) (Eq. 7)
-     • Euler-Maruyama with randomized step Δt ~ U[1 min, 2 h]         (Eq. 8)
-                                 │
-                                 ▼
-             Generative-Discriminative Co-Optimization (Sec. 2.4)
-     L_gen (score matching, Eq. 9) + L_disc (InfoNCE, Eq. 10) + L_cons (Eq. 11)
-     + PCGrad gradient surgery (Eq. 12) + uncertainty weighting (Eq. 13)
-                                 │
-                                 ▼
-             Coarse-to-Fine Inference & Distribution-Aware Retrieval (Sec. 2.5)
-     offline RK4 base transport (Eq. 14) ─► online 1-step Euler-Maruyama (Eq. 15)
-     ─► HNSW MIPS candidates (Eq. 16) ─► Wasserstein-inspired re-ranking (Eq. 17)
-```
+<p align="center">
+  <img src="assets/architecture.png" alt="ST-SDERec framework overview" width="100%">
+</p>
+<p align="center"><sub><b>Figure 1.</b> The ST-SDERec framework — six stages from the raw multimodal interaction stream to distribution-aware retrieval. Vector version: <a href="assets/architecture.svg">assets/architecture.svg</a>.</sub></p>
+
+1. **Input stream** — chronological multimodal interactions `H_u(t) = {(i_k, τ_k, m_k)}` with view / favorite / purchase behaviours and a temporal leave-last-out split.
+2. **Multi-granularity dynamic hypergraph encoder** — Micro (15-min sliding window with exponential temporal decay), Meso (daily latent clusters and trending items) and Macro (category / social snapshots), encoded by the time-aware hypergraph convolution of Eq. 3.
+3. **Hierarchical context aggregation** — a recency-conditioned temporal gate `α(t)` (Eq. 4) combines the three scale representations into the context `C_u(t)` and the initial state `X_u(0)`.
+4. **Spatio-temporal coupled SDE core** — intent-aware drift `−∇_X U_φ + MLP_inertia` (Eq. 5–6), uncertainty-aware diffusion `σ(t) · Diag(Softplus(HGCN_uncert))` (Eq. 7) and Euler–Maruyama discretization with randomized steps `Δt ~ U[1 min, 2 h]` (Eq. 8).
+5. **Generative–discriminative co-optimization** — `L_gen` (score matching, Eq. 9), `L_disc` (InfoNCE, Eq. 10) and `L_cons` (Eq. 11) combined through PCGrad gradient surgery (Eq. 12) and uncertainty weighting (Eq. 13) in one shared parameter space.
+6. **Coarse-to-fine inference & retrieval** — offline RK4 base transport (Eq. 14), online single-step correction (Eq. 15), HNSW mean-based candidate generation (Eq. 16) and distribution-aware re-ranking (Eq. 17).
+
+### Recency-conditioned temporal gating
+
+<p align="center">
+  <img src="assets/gate.png" alt="Temporal gating across recency regimes" width="86%">
+</p>
+<p align="center"><sub><b>Figure 2.</b> How the learned gate <code>α(t)</code> shifts weight between the Micro / Meso / Macro scales as users become more or less recent (illustrative values matching the paper's analysis).</sub></p>
 
 ## Repository Structure
 
 ```
 ST-SDERec/
+├── assets/                      # Banner, architecture, gating, inference and results figures (SVG + PNG)
 ├── configs/                     # Default and per-dataset YAML configs (8 datasets)
 │   ├── default.yaml
 │   └── {kuairec,wechat,taobao,ijcai,yelp,ciao,epinions,ml20m}.yaml
@@ -200,7 +204,17 @@ python -m st_sderec.infer --config configs/kuairec.yaml \
 
 `DistributionAwareRetriever` automatically uses `hnswlib` → `faiss` → exact MIPS for Stage-1 candidate generation and then re-ranks candidates with `S(u, i) = μ_u^T E_i + λ · Tr(Σ_u diag(E_i))`, where `Σ_u` is the accumulated diffusion variance estimated from `G_θ`.
 
+<p align="center">
+  <img src="assets/inference.png" alt="Coarse-to-fine inference and retrieval" width="100%">
+</p>
+<p align="center"><sub><b>Figure 3.</b> Coarse-to-fine inference: offline RK4 base transport cached on a coarse grid, one online Euler–Maruyama correction, and two-stage distribution-aware retrieval.</sub></p>
+
 ## Main Results (from the paper)
+
+<p align="center">
+  <img src="assets/results.png" alt="ST-SDERec results overview" width="100%">
+</p>
+<p align="center"><sub><b>Figure 4.</b> Headline gains over the strongest baseline on social, sequential and watch-time tasks. Full numbers are reported in the tables below.</sub></p>
 
 ### Social recommendation (Table 1, Recall@20 / NDCG@20)
 
